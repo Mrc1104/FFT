@@ -5,39 +5,24 @@
 #include <complex>
 #include <memory>
 #include <limits>
+#include <span>
+#include "FFTWindow.h"
 
 class FFT
 {
+	std::unique_ptr<Window> window_mnger;
+	Window* window;
+	std::vector<std::complex<double>> buffer;
+	void init(std::span<const double> data, Window& filter);
+	void compute_fft();
 public:
-	enum class FFT_TYPE{
-		IMAGINARY,
-		REAL,
-		MAGNITUDE,
-		AMPLITUDE,
-		POWER_SPECTRUM,
-		POWER_SPECTRUM_DENSITY
-	};
-public:
-	FFT(const std::vector<double> &data, const double sample_rate, const double total_sample_time);
-	double GetLargestFreq() const;
-	double GetLargestMag()  const;
-	[[nodiscard]]
-	std::unique_ptr<TGraph> GetPlot(const FFT_TYPE = FFT_TYPE::AMPLITUDE) const;
-private:
-	double nyquist_freq;
-	double total_time;
-	std::vector<std::complex<double>> transform;
-	double largest_freq{0};
-	double largest_mag{0};
-private:
-	void compute_fft(const std::vector<double> &data);
-	void ConfigureTGraph(TGraph *g, const char* title) const;
-	std::unique_ptr<TGraph> make_real_plot() const;
-	std::unique_ptr<TGraph> make_imaginary_plot() const;
-	std::unique_ptr<TGraph> make_magnitude_plot() const;
-	std::unique_ptr<TGraph> make_amplitude_plot() const;
-	std::unique_ptr<TGraph> make_ps_plot() const;
-
+	FFT(std::span<const double> data, std::unique_ptr<Window> filter = nullptr);
+	FFT(std::span<const double> data, Window& filter);
+	std::vector<double> get_magnitudes() const;
+	std::vector<double> get_magnitudes_db(double const ref = 1) const;
+	std::vector<double> get_power(double const sample_freq) const;
+	std::vector<double> get_power_db(double const sample_freq, const double ref = 1) const;
+	std::vector<double> get_frequencies(double const sample_freq) const;
 };
 
 
